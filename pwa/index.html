@@ -305,9 +305,9 @@ function renderDK(){
     <div style="margin-top:12px;font-size:13px;color:var(--mut)">${v.daDung}/${v.tong} người trong nhóm đã dùng lượt vòng này</div>
     <div class="bar"><i style="width:${pct}%"></i></div>
     ${v.dangGiu
-      ? `<div class="note mut">Bạn đang có lượt <b>${fmtDay(v.dangGiu.ngay)}</b> – ${esc(v.dangGiu.luaChon)}. Đến ngày này${v.cuaToi ? ' và khi cả nhóm đã đến lượt' : ''} mới được đăng ký tiếp.</div>`
+      ? `<div class="note mut">Bạn đang có lượt <b>${fmtDay(v.dangGiu.ngay)}</b> – ${esc(v.dangGiu.luaChon)}. Đến ngày này${v.cuaToi ? ' và khi sang vòng mới' : ''} mới được đăng ký tiếp.</div>`
       : v.cuaToi
-      ? `<div class="note mut">Bạn đã dùng lượt vòng ${v.so}: <b>${fmtDay(v.cuaToi.ngay)}</b> – ${esc(v.cuaToi.luaChon)}. Chờ cả nhóm đến lượt thì mới sang vòng mới.</div>`
+      ? `<div class="note mut">Bạn đã dùng lượt vòng ${v.so}: <b>${fmtDay(v.cuaToi.ngay)}</b> – ${esc(v.cuaToi.luaChon)}. Vòng mới mở khi cả nhóm đã đến lượt hoặc sang thứ 2 tuần sau.</div>`
       : `<div class="note ok">Bạn còn <b>1 lượt</b> đăng ký trong vòng ${v.so}. Chọn ngày bên dưới.</div>`}
   </section>
   ${deferredPrompt ? `<div class="install"><span>Cài ứng dụng ra màn hình chính để mở nhanh hơn.</span><button class="btn sm" id="ins">Cài đặt</button></div>` : ''}`;
@@ -363,7 +363,7 @@ function openDay(ngay){
   } else if (v.dangGiu){
     body = `<div class="msg mut">Bạn đang có lượt ngày ${fmtDay(v.dangGiu.ngay)}. Mỗi người chỉ giữ 1 ngày, đến ngày đó mới đăng ký tiếp.</div>`;
   } else if (v.cuaToi){
-    body = `<div class="msg mut">Bạn đã dùng lượt vòng ${v.so} (${fmtDay(v.cuaToi.ngay)}). Chờ cả nhóm đến lượt để sang vòng mới.</div>`;
+    body = `<div class="msg mut">Bạn đã dùng lượt vòng ${v.so} (${fmtDay(v.cuaToi.ngay)}). Vòng mới mở khi cả nhóm đã đến lượt hoặc sang thứ 2 tuần sau.</div>`;
   } else {
     const opt = (lc, i, ic, sub) => {
       const l = left(d, lc);
@@ -451,7 +451,7 @@ function adOverview(){
   $('#adb').innerHTML = `
   <section class="card">
     <h3>Vòng xoay theo nhóm</h3>
-    <div style="font-size:13px;color:var(--mut)">${A.tongNV} nhân viên đang hoạt động. Vòng tự chuyển khi cả nhóm đã dùng lượt; bấm “Sang vòng mới” nếu cần mở sớm.</div>
+    <div style="font-size:13px;color:var(--mut)">${A.tongNV} nhân viên đang hoạt động. Vòng tự chuyển khi cả nhóm đã dùng lượt hoặc sang thứ 2 tuần mới; bấm “Sang vòng mới” nếu cần mở sớm.</div>
     ${A.groups.map(g => `
     <div class="grp">
       <div class="hd"><div><b>Nhóm ${g.nhom}</b> · tuần này ${esc(g.caTuanNay)}<div style="font-size:13px;color:var(--mut)">Vòng ${g.so}: ${g.daDung}/${g.tong} người đã dùng lượt</div></div>
