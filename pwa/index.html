@@ -1,0 +1,598 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#0f5c4d">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Nghỉ TC">
+<link rel="manifest" href="manifest.json">
+<link rel="icon" href="icons/icon-192.png">
+<link rel="apple-touch-icon" href="icons/icon-192.png">
+<title>Đăng ký nghỉ tăng ca</title>
+<style>
+:root{
+  --pri:#0f5c4d;--pri2:#137a66;--pri-bg:#e7f3ef;
+  --ink:#1c2321;--mut:#66706d;--line:#e3e7e5;--bg:#f4f6f5;--card:#fff;
+  --ok:#1a7f45;--ok-bg:#e5f5ea;--warn:#b25e00;--warn-bg:#fff2e0;--bad:#c0392b;--bad-bg:#fdeceb;
+  --o1:#2763c9;--o1-bg:#e8f0fd;--o2:#a35a00;--o2-bg:#fff1dc;
+  --r:14px;--safe-b:env(safe-area-inset-bottom,0px);
+}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.45 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif}
+button{font:inherit;color:inherit;border:0;background:none;cursor:pointer}
+input{font:inherit}
+.wrap{max-width:560px;margin:0 auto;padding:0 14px calc(84px + var(--safe-b))}
+.top{background:var(--pri);color:#fff;padding:calc(14px + env(safe-area-inset-top,0px)) 16px 18px;position:sticky;top:0;z-index:5}
+.top .row{max-width:560px;margin:0 auto;display:flex;align-items:center;gap:10px}
+.top h1{font-size:17px;margin:0;font-weight:650;flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.top small{display:block;font-weight:400;opacity:.8;font-size:12.5px}
+.iconbtn{width:38px;height:38px;border-radius:10px;display:grid;place-items:center;background:rgba(255,255,255,.14)}
+.iconbtn svg{width:20px;height:20px}
+.spin svg{animation:sp 0.8s linear infinite}@keyframes sp{to{transform:rotate(360deg)}}
+.card{background:var(--card);border-radius:var(--r);padding:14px;margin-top:12px;box-shadow:0 1px 2px rgba(0,0,0,.05)}
+.sum{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.kv .k{font-size:12px;color:var(--mut)}.kv .v{font-size:16px;font-weight:650}
+.bar{height:8px;background:var(--line);border-radius:6px;overflow:hidden;margin-top:6px}
+.bar i{display:block;height:100%;background:var(--pri2);border-radius:6px}
+.note{margin-top:12px;padding:10px 12px;border-radius:10px;font-size:14px}
+.note.ok{background:var(--ok-bg);color:var(--ok)}.note.mut{background:#eef1f0;color:#46504d}
+.wk{margin:18px 2px 6px;font-size:13px;color:var(--mut);font-weight:600;display:flex;justify-content:space-between}
+.day{width:100%;display:flex;align-items:center;gap:12px;background:var(--card);border-radius:12px;padding:11px 12px;margin-top:7px;text-align:left;box-shadow:0 1px 2px rgba(0,0,0,.04)}
+.day:disabled{cursor:default}
+.dt{width:50px;text-align:center;flex:none}
+.dt b{display:block;font-size:20px;line-height:1.1}.dt span{font-size:12px;color:var(--mut)}
+.dmid{flex:1;min-width:0}
+.dmid .t{font-weight:600;font-size:14.5px}.dmid .s{font-size:12.5px;color:var(--mut)}
+.slots{display:flex;gap:3px;margin-top:5px}.slots i{flex:1;max-width:22px;height:6px;border-radius:3px;background:var(--line)}.slots i.f{background:var(--pri2)}
+.full .slots i.f{background:var(--bad)}
+.chip{font-size:12px;font-weight:600;padding:4px 9px;border-radius:20px;white-space:nowrap;flex:none}
+.c-ok{background:var(--ok-bg);color:var(--ok)}.c-bad{background:var(--bad-bg);color:var(--bad)}
+.c-mut{background:#eef1f0;color:var(--mut)}.c-me{background:var(--pri);color:#fff}.c-sun{background:var(--warn-bg);color:var(--warn)}
+.day.sun,.day.closed{opacity:.72}
+.today .dt b{color:var(--pri2)}
+.nav{position:fixed;left:0;right:0;bottom:0;background:#fff;border-top:1px solid var(--line);display:flex;justify-content:center;padding-bottom:var(--safe-b);z-index:6}
+.nav button{flex:1;max-width:186px;padding:9px 4px 8px;font-size:12px;color:var(--mut);display:flex;flex-direction:column;align-items:center;gap:2px}
+.nav button svg{width:23px;height:23px}
+.nav button.on{color:var(--pri);font-weight:650}
+.list .it{display:flex;gap:12px;align-items:center;padding:12px 0;border-top:1px solid var(--line)}
+.list .it:first-child{border-top:0}
+.it .m{flex:1;min-width:0}.it .m b{font-weight:600}.it .m div{font-size:13px;color:var(--mut)}
+.btn{display:block;width:100%;padding:13px 16px;border-radius:12px;font-weight:650;background:var(--pri);color:#fff;text-align:center}
+.btn:disabled{opacity:.5}
+.btn.ghost{background:#eef1f0;color:var(--ink)}
+.btn.sm{display:inline-block;width:auto;padding:7px 12px;font-size:13px;border-radius:9px}
+.btn.red{background:var(--bad-bg);color:var(--bad)}
+.opt{display:flex;gap:12px;align-items:center;width:100%;border:2px solid var(--line);border-radius:12px;padding:13px;margin-top:10px;text-align:left;background:#fff}
+.opt .ic{width:40px;height:40px;border-radius:10px;display:grid;place-items:center;font-weight:700;flex:none}
+.opt.o1 .ic{background:var(--o1-bg);color:var(--o1)}.opt.o2 .ic{background:var(--o2-bg);color:var(--o2)}
+.opt.on.o1{border-color:var(--o1);background:var(--o1-bg)}.opt.on.o2{border-color:var(--o2);background:var(--o2-bg)}
+.opt b{display:block}.opt span{font-size:13px;color:var(--mut)}
+.tag{font-size:11.5px;font-weight:600;padding:2px 7px;border-radius:6px;white-space:nowrap}
+.t1{background:var(--o1-bg);color:var(--o1)}.t2{background:var(--o2-bg);color:var(--o2)}
+.mask{position:fixed;inset:0;background:rgba(10,20,18,.45);z-index:20;display:flex;align-items:flex-end;justify-content:center;animation:fd .15s}
+@keyframes fd{from{opacity:0}}
+.sheet{background:#fff;width:100%;max-width:560px;border-radius:18px 18px 0 0;padding:8px 16px calc(18px + var(--safe-b));max-height:88vh;overflow:auto;animation:up .2s ease-out}
+@keyframes up{from{transform:translateY(40px);opacity:.4}}
+.grab{width:40px;height:4px;border-radius:2px;background:var(--line);margin:4px auto 10px}
+.sheet h2{font-size:18px;margin:0 0 2px}.sheet .sub{color:var(--mut);font-size:13.5px}
+.who{margin-top:12px;background:var(--bg);border-radius:12px;padding:4px 12px}
+.who .w{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:8px 0;border-top:1px solid var(--line);font-size:14px}
+.who .w:first-child{border-top:0}
+.msg{margin-top:12px;padding:11px 12px;border-radius:10px;font-size:14px}
+.msg.bad{background:var(--bad-bg);color:var(--bad)}.msg.mut{background:#eef1f0;color:#46504d}
+.toast{position:fixed;left:50%;bottom:calc(86px + var(--safe-b));transform:translateX(-50%);background:#1c2321;color:#fff;padding:11px 16px;border-radius:12px;z-index:30;max-width:92vw;font-size:14px;box-shadow:0 6px 20px rgba(0,0,0,.2);animation:fd .2s}
+.toast.err{background:var(--bad)}
+.login{min-height:100vh;display:flex;flex-direction:column;justify-content:center;padding:24px;max-width:420px;margin:0 auto}
+.logo{width:64px;height:64px;border-radius:16px;background:var(--pri);display:grid;place-items:center;margin-bottom:16px}
+.login h1{margin:0;font-size:24px}.login p{color:var(--mut);margin:6px 0 22px}
+label{display:block;font-size:13px;color:var(--mut);margin:12px 0 5px;font-weight:600}
+.inp{width:100%;padding:13px 14px;border:1.5px solid var(--line);border-radius:12px;background:#fff;font-size:16px;outline:none}
+.inp:focus{border-color:var(--pri2)}
+.err{color:var(--bad);font-size:14px;min-height:20px;margin-top:10px}
+h3{font-size:15px;margin:0 0 8px}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.grid2 label{margin-top:4px}
+.grp{border:1px solid var(--line);border-radius:12px;padding:12px;margin-top:10px}
+.grp .hd{display:flex;justify-content:space-between;align-items:center;gap:8px}
+.names{font-size:13px;color:var(--mut);margin-top:8px}
+details.ad{border-top:1px solid var(--line);padding:9px 0}
+details.ad:first-of-type{border-top:0}
+details.ad summary{list-style:none;display:flex;justify-content:space-between;align-items:center;cursor:pointer;font-weight:600;font-size:14px}
+details.ad summary::-webkit-details-marker{display:none}
+.ca-blk{margin-top:8px;padding:8px 10px;background:var(--bg);border-radius:10px}
+.ca-blk .h{font-size:12.5px;color:var(--mut);font-weight:600;margin-bottom:2px}
+.ca-blk .p{display:flex;align-items:center;gap:8px;padding:5px 0;font-size:14px}
+.ca-blk .p span.n{flex:1}
+.x{width:28px;height:28px;border-radius:8px;background:var(--bad-bg);color:var(--bad);font-weight:700}
+.empty{color:var(--mut);text-align:center;padding:22px 0;font-size:14px}
+.install{display:flex;gap:10px;align-items:center;background:var(--pri-bg);color:var(--pri);border-radius:12px;padding:10px 12px;margin-top:12px;font-size:13.5px}
+.install span{flex:1}
+.loading{display:grid;place-items:center;min-height:60vh;color:var(--mut)}
+</style>
+<style>
+.cnt{display:flex;gap:10px;margin-top:4px;font-size:12.5px;color:var(--mut)}
+.cnt span{display:flex;align-items:center;gap:5px}
+.cnt i{width:8px;height:8px;border-radius:2px;display:inline-block}
+.cnt .k1{background:var(--o1)}.cnt .k2{background:var(--o2)}
+.cnt .full{color:var(--bad);font-weight:600}
+.opt:disabled{opacity:.5;cursor:not-allowed}
+.opt .rem{margin-left:auto;font-size:12.5px;font-weight:600;white-space:nowrap}
+.seg{display:flex;gap:6px}
+.seg select{padding:7px 8px;border:1.5px solid var(--line);border-radius:9px;background:#fff;font:inherit;font-size:13px}
+.nvrow{display:flex;align-items:center;gap:8px;padding:9px 0;border-top:1px solid var(--line)}
+.nvrow:first-child{border-top:0}
+.nvrow .m{flex:1;min-width:0}.nvrow .m b{font-size:14px;font-weight:600}.nvrow .m div{font-size:12px;color:var(--mut)}
+.nvrow.off{opacity:.55}
+textarea.inp{min-height:110px;font-size:14px;resize:vertical}
+.tabs2{display:flex;gap:6px;margin-top:12px;overflow:auto}
+.tabs2 button{padding:8px 13px;border-radius:20px;background:#fff;font-size:13.5px;font-weight:600;color:var(--mut);white-space:nowrap;box-shadow:0 1px 2px rgba(0,0,0,.05)}
+.tabs2 button.on{background:var(--pri);color:#fff}
+.lim{display:grid;grid-template-columns:auto 1fr 1fr;gap:8px;align-items:center;font-size:13px}
+.lim .h{color:var(--mut);font-weight:600;text-align:center}
+.lim input{text-align:center}
+</style>
+</head>
+<body>
+<div id="app"><div class="loading">Đang tải…</div></div>
+<script>
+/* ====== KẾT NỐI SUPABASE ====== */
+const SB_URL = 'https://njxqvebwonboarlwhlwg.supabase.co';
+const SB_KEY = 'sb_publishable_j4S7XIgvDidHslUHrSLaaQ_lfV5vb0S';
+
+/* ====== tiện ích ====== */
+const $ = s => document.querySelector(s);
+const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const store = {
+  get(k){ try { return localStorage.getItem(k); } catch(e){ return null; } },
+  set(k,v){ try { v == null ? localStorage.removeItem(k) : localStorage.setItem(k,v); } catch(e){} }
+};
+const LC = ['Không tăng ca','Tăng ca 2 tiếng'];
+const THU_DAY = {CN:'Chủ nhật',T2:'Thứ 2',T3:'Thứ 3',T4:'Thứ 4',T5:'Thứ 5',T6:'Thứ 6',T7:'Thứ 7'};
+const THU = ['CN','T2','T3','T4','T5','T6','T7'];
+const dm = s => s.slice(8,10) + '/' + s.slice(5,7);
+const dowOf = s => new Date(s + 'T00:00:00Z').getUTCDay();
+const fmtDay = s => THU[dowOf(s)] + ' ' + dm(s);
+const optCls = lc => lc === LC[0] ? 't1' : 't2';
+const ICON = {
+  cal:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="3" y="4.5" width="18" height="16.5" rx="3"/><path d="M3 9.5h18M8 2.5v4M16 2.5v4"/></svg>',
+  me:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="8" r="4"/><path d="M4 21c1.5-4 4.5-6 8-6s6.5 2 8 6"/></svg>',
+  adm:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 6h10M18 6h2M4 12h4M12 12h8M4 18h12"/><circle cx="16" cy="6" r="2"/><circle cx="10" cy="12" r="2"/><circle cx="18" cy="18" r="2"/></svg>',
+  ref:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M20 12a8 8 0 1 1-2.3-5.6M20 4v5h-5"/></svg>',
+  out:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M15 4h3a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2h-3M10 16l4-4-4-4M14 12H4"/></svg>'
+};
+
+/* ====== trạng thái ====== */
+let token = store.get('ntc_token');
+let S = null, A = null, NV = null;
+let tab = 'dk', adTab = 'tq';
+let busy = false, deferredPrompt = null;
+
+/* Gọi hàm trên Supabase */
+async function rpc(fn, params){
+  let res;
+  try{
+    res = await fetch(`${SB_URL}/rest/v1/rpc/${fn}`, {
+      method:'POST',
+      headers:{'apikey':SB_KEY,'Content-Type':'application/json'},
+      body: JSON.stringify(Object.assign(token ? {p_token: token} : {}, params || {}))
+    });
+  }catch(e){ throw new Error('Không có mạng, thử lại sau'); }
+  const j = await res.json().catch(() => null);
+  if (!res.ok){
+    const msg = (j && j.message) || 'Có lỗi xảy ra';
+    if (msg.startsWith('AUTH:')){ logout(true); throw new Error(msg.slice(5)); }
+    throw new Error(msg);
+  }
+  return j;
+}
+
+function toast(msg, err){
+  document.querySelectorAll('.toast').forEach(t => t.remove());
+  const t = document.createElement('div');
+  t.className = 'toast' + (err ? ' err' : '');
+  t.textContent = msg;
+  document.body.appendChild(t);
+  setTimeout(() => t.remove(), err ? 4500 : 3000);
+}
+
+function logout(silent){
+  token = null; S = A = NV = null; store.set('ntc_token', null);
+  closeSheet(); renderLogin(); if (!silent) toast('Đã đăng xuất');
+}
+
+/* ====== ĐĂNG NHẬP ====== */
+function renderLogin(){
+  $('#app').innerHTML = `
+  <div class="login">
+    <div class="logo">${ICON.cal.replace('stroke="currentColor"','stroke="#fff"').replace('<svg','<svg width="34" height="34"')}</div>
+    <h1>Đăng ký nghỉ tăng ca</h1>
+    <p>Nhập mã nhân viên để đăng nhập.</p>
+    <form id="lf">
+      <label for="ma">Mã nhân viên</label>
+      <input class="inp" id="ma" autocomplete="username" autocapitalize="characters" inputmode="text" value="${esc(store.get('ntc_ma')||'')}" required>
+      <div class="err" id="lerr"></div>
+      <button class="btn" id="lbtn" type="submit" style="margin-top:6px">Đăng nhập</button>
+    </form>
+  </div>`;
+  $('#lf').onsubmit = async e => {
+    e.preventDefault();
+    const b = $('#lbtn'); b.disabled = true; b.textContent = 'Đang đăng nhập…'; $('#lerr').textContent = '';
+    try{
+      const ma = $('#ma').value.trim().toUpperCase();
+      token = null;
+      const j = await rpc('dang_nhap', {p_ma: ma});
+      token = j.token; store.set('ntc_token', token); store.set('ntc_ma', ma);
+      S = j.state; tab = 'dk'; render();
+    }catch(err){ $('#lerr').textContent = err.message; b.disabled = false; b.textContent = 'Đăng nhập'; }
+  };
+}
+
+/* ====== KHUNG ====== */
+function render(){
+  if (!S) return renderLogin();
+  const u = S.user;
+  const hasGroup = !!S.vong;
+  const tabs = [];
+  if (hasGroup) tabs.push(['dk','Đăng ký',ICON.cal], ['me','Của tôi',ICON.me]);
+  if (u.admin) tabs.push(['ad','Quản trị',ICON.adm]);
+  if (!tabs.find(t => t[0] === tab)) tab = tabs[0][0];
+  $('#app').innerHTML = `
+  <header class="top"><div class="row">
+    <h1>${esc(u.ten)}<small>${esc(u.ma)}${u.nhom ? ' · Nhóm ' + esc(u.nhom) : ''}${u.admin ? ' · Quản trị' : ''}</small></h1>
+    <button class="iconbtn" id="rf" aria-label="Làm mới">${ICON.ref}</button>
+    <button class="iconbtn" id="lo" aria-label="Đăng xuất">${ICON.out}</button>
+  </div></header>
+  <main class="wrap" id="main"></main>
+  ${tabs.length > 1 ? `<nav class="nav">${tabs.map(t => `<button data-tab="${t[0]}" class="${tab===t[0]?'on':''}">${t[2]}${t[1]}</button>`).join('')}</nav>` : ''}`;
+  $('#rf').onclick = refresh;
+  $('#lo').onclick = () => confirmSheet('Đăng xuất?', 'Bạn sẽ cần nhập lại mã nhân viên.', 'Đăng xuất', () => logout());
+  document.querySelectorAll('.nav button').forEach(b => b.onclick = () => { tab = b.dataset.tab; render(); });
+  if (tab === 'dk') renderDK(); else if (tab === 'me') renderMe(); else renderAdmin();
+}
+
+async function refresh(){
+  if (busy) return; busy = true;
+  const b = $('#rf'); b && b.classList.add('spin');
+  try{
+    S = (await rpc('trang_thai')).state;
+    if (tab === 'ad'){ A = (await rpc('admin_du_lieu')).admin; if (adTab === 'nv') NV = (await rpc('admin_ds_nv')).nv; }
+    render();
+  }catch(err){ toast(err.message, true); }
+  finally{ busy = false; const b2 = $('#rf'); b2 && b2.classList.remove('spin'); }
+}
+
+/* ====== TAB ĐĂNG KÝ ====== */
+const left = (d, lc) => d.gioiHan[lc] - d.daDK[lc];
+function dayStatus(d){
+  if (d.chuNhat) return ['Bắt buộc TC','c-sun'];
+  if (d.cuaToi) return ['Bạn đã ĐK','c-me'];
+  const rem = left(d, LC[0]) + left(d, LC[1]);
+  if (rem <= 0) return ['Đã đủ người','c-bad'];
+  if (!d.mo) return [d.ngay === S.homNay ? 'Hôm nay' : d.ngay < S.homNay ? 'Đã qua' : 'Đã chốt','c-mut'];
+  return ['Còn ' + rem + ' chỗ','c-ok'];
+}
+
+function renderDK(){
+  const v = S.vong;
+  const pct = v.tong ? Math.round(v.daDung / v.tong * 100) : 0;
+  let html = `
+  <section class="card">
+    <div class="sum">
+      <div class="kv"><div class="k">Tuần này nhóm ${esc(S.user.nhom)} làm</div><div class="v">${esc(S.caTuanNay)}</div></div>
+      <div class="kv"><div class="k">Vòng xoay hiện tại</div><div class="v">Vòng ${v.so}</div></div>
+    </div>
+    <div style="margin-top:12px;font-size:13px;color:var(--mut)">${v.daDung}/${v.tong} người trong nhóm đã dùng lượt vòng này</div>
+    <div class="bar"><i style="width:${pct}%"></i></div>
+    ${v.dangGiu
+      ? `<div class="note mut">Bạn đang có lượt <b>${fmtDay(v.dangGiu.ngay)}</b> – ${esc(v.dangGiu.luaChon)}. Đến ngày này${v.cuaToi ? ' và khi cả nhóm đã đến lượt' : ''} mới được đăng ký tiếp.</div>`
+      : v.cuaToi
+      ? `<div class="note mut">Bạn đã dùng lượt vòng ${v.so}: <b>${fmtDay(v.cuaToi.ngay)}</b> – ${esc(v.cuaToi.luaChon)}. Chờ cả nhóm đến lượt thì mới sang vòng mới.</div>`
+      : `<div class="note ok">Bạn còn <b>1 lượt</b> đăng ký trong vòng ${v.so}. Chọn ngày bên dưới.</div>`}
+  </section>
+  ${deferredPrompt ? `<div class="install"><span>Cài ứng dụng ra màn hình chính để mở nhanh hơn.</span><button class="btn sm" id="ins">Cài đặt</button></div>` : ''}`;
+
+  let lastMon = '';
+  S.days.forEach(d => {
+    const mon = mondayOf(d.ngay);
+    if (mon !== lastMon){
+      lastMon = mon;
+      html += `<div class="wk"><span>Tuần ${dm(mon)} – ${dm(addDays(mon,6))}</span><span>${esc(d.tenCa)}</span></div>`;
+    }
+    const [txt, cls] = dayStatus(d);
+    const cnt = d.chuNhat ? '' : `<div class="cnt">${LC.map((lc, i) => `<span class="${left(d,lc) <= 0 ? 'full' : ''}"><i class="k${i+1}"></i>${i ? 'TC 2h' : 'Không TC'} ${d.daDK[lc]}/${d.gioiHan[lc]}</span>`).join('')}</div>`;
+    html += `
+    <button class="day ${d.chuNhat?'sun':''} ${!d.mo&&!d.chuNhat&&!d.cuaToi?'closed':''} ${d.ngay===S.homNay?'today':''}" data-d="${d.ngay}" ${d.chuNhat?'disabled':''}>
+      <div class="dt"><b>${d.ngay.slice(8,10)}</b><span>${d.thu}${d.ngay===S.homNay?' · nay':''}</span></div>
+      <div class="dmid"><div class="t">${d.chuNhat ? 'Chủ nhật – không mở đăng ký' : esc(d.tenCa)}</div>${cnt}</div>
+      <span class="chip ${cls}">${txt}</span>
+    </button>`;
+  });
+  html += `<p style="font-size:12.5px;color:var(--mut);margin:14px 2px">Đăng ký/hủy cho một ngày phải trước ${fmtHour(S.gioChot)} ngày hôm trước. Chủ nhật bắt buộc tăng ca.</p>`;
+  $('#main').innerHTML = html;
+  document.querySelectorAll('.day[data-d]').forEach(b => b.onclick = () => openDay(b.dataset.d));
+  const ins = $('#ins'); if (ins) ins.onclick = async () => { deferredPrompt.prompt(); await deferredPrompt.userChoice; deferredPrompt = null; render(); };
+}
+
+function mondayOf(s){ return addDays(s, -((dowOf(s) + 6) % 7)); }
+function addDays(s, n){ const d = new Date(s + 'T00:00:00Z'); d.setUTCDate(d.getUTCDate() + n); return d.toISOString().slice(0,10); }
+function fmtHour(h){ h = Number(h); const m = Math.round((h % 1) * 60); return Math.floor(h) + 'h' + (m ? String(m).padStart(2,'0') : ''); }
+
+function openDay(ngay){
+  const d = S.days.find(x => x.ngay === ngay); if (!d) return;
+  const v = S.vong;
+  let pick = null;
+  const who = d.ds.length
+    ? `<div class="who">${d.ds.map(p => `<div class="w"><span>${esc(p.ten)}${p.laToi?' <b>(bạn)</b>':''}</span><span class="tag ${optCls(p.luaChon)}">${esc(p.luaChon)}</span></div>`).join('')}</div>`
+    : `<div class="who"><div class="w" style="color:var(--mut)">Chưa có ai đăng ký</div></div>`;
+  let body;
+  const allFull = left(d, LC[0]) <= 0 && left(d, LC[1]) <= 0;
+  if (d.cuaToi){
+    body = `<div class="msg mut">Bạn đã đăng ký ngày này.</div>${d.mo ? `<button class="btn red" id="huy" style="margin-top:12px">Hủy đăng ký</button>` : ''}`;
+  } else if (!d.mo){
+    body = `<div class="msg mut">${d.ngay <= S.homNay ? 'Ngày này đã qua hoặc là hôm nay.' : 'Đã qua giờ chốt đăng ký cho ngày này.'}</div>`;
+  } else if (allFull){
+    body = `<div class="msg bad"><b>${esc(d.tenCa)} đã đủ người đăng ký</b> cả 2 loại. Vui lòng chọn ngày khác.</div>`;
+  } else if (v.dangGiu){
+    body = `<div class="msg mut">Bạn đang có lượt ngày ${fmtDay(v.dangGiu.ngay)}. Mỗi người chỉ giữ 1 ngày, đến ngày đó mới đăng ký tiếp.</div>`;
+  } else if (v.cuaToi){
+    body = `<div class="msg mut">Bạn đã dùng lượt vòng ${v.so} (${fmtDay(v.cuaToi.ngay)}). Chờ cả nhóm đến lượt để sang vòng mới.</div>`;
+  } else {
+    const opt = (lc, i, ic, sub) => {
+      const l = left(d, lc);
+      return `<button class="opt o${i}" data-o="${esc(lc)}" ${l <= 0 ? 'disabled' : ''}><div class="ic">${ic}</div><div><b>${esc(lc)}</b><span>${sub}</span></div>
+        <span class="rem" style="color:${l <= 0 ? 'var(--bad)' : 'var(--ok)'}">${l <= 0 ? 'Đã đủ' : 'Còn ' + l + '/' + d.gioiHan[lc]}</span></button>`;
+    };
+    body = `
+      <div style="margin-top:14px;font-weight:600">Chọn hình thức</div>
+      ${opt(LC[0], 1, '0h', 'Về đúng giờ hết ca')}
+      ${opt(LC[1], 2, '2h', 'Chỉ tăng ca 2 tiếng')}
+      <button class="btn" id="ok" style="margin-top:14px" disabled>Xác nhận đăng ký</button>`;
+  }
+  openSheet(`
+    <h2>${THU_DAY[d.thu]}, ${dm(d.ngay)}/${d.ngay.slice(0,4)}</h2>
+    <div class="sub">${esc(d.tenCa)} · Nhóm ${esc(S.user.nhom)} · Không TC ${d.daDK[LC[0]]}/${d.gioiHan[LC[0]]} · TC 2h ${d.daDK[LC[1]]}/${d.gioiHan[LC[1]]}</div>
+    ${who}${body}
+    <button class="btn ghost" id="cl" style="margin-top:10px">Đóng</button>`);
+  $('#cl').onclick = closeSheet;
+  document.querySelectorAll('.opt:not(:disabled)').forEach(o => o.onclick = () => {
+    document.querySelectorAll('.opt').forEach(x => x.classList.remove('on'));
+    o.classList.add('on'); pick = o.dataset.o; $('#ok').disabled = false;
+  });
+  const ok = $('#ok');
+  if (ok) ok.onclick = async () => {
+    ok.disabled = true; ok.textContent = 'Đang gửi…';
+    try{
+      const j = await rpc('dang_ky_ngay', {p_ngay: ngay, p_lua_chon: pick});
+      S = j.state; closeSheet(); render(); toast(j.msg);
+    }catch(err){
+      toast(err.message, true);
+      try{ S = (await rpc('trang_thai')).state; }catch(e){}
+      closeSheet(); if (S) render();
+    }
+  };
+  const huy = $('#huy');
+  if (huy) huy.onclick = () => doCancel(d.cuaToi, fmtDay(d.ngay));
+}
+
+function doCancel(id, label, asAdmin){
+  confirmSheet('Hủy đăng ký ' + label + '?', asAdmin ? 'Quản trị hủy đăng ký này.' : 'Bạn sẽ được trả lại lượt nếu vòng hiện tại chưa kết thúc.', 'Hủy đăng ký', async () => {
+    try{
+      const j = await rpc('huy_dang_ky', {p_id: Number(id), p_admin: !!asAdmin});
+      S = j.state; if (j.admin) A = j.admin; render(); toast(j.msg);
+    }catch(err){ toast(err.message, true); }
+  }, true);
+}
+
+/* ====== TAB CỦA TÔI ====== */
+function renderMe(){
+  const list = S.cuaToi;
+  $('#main').innerHTML = `
+  <section class="card list">
+    <h3>Lịch sử đăng ký (60 ngày)</h3>
+    ${list.length ? list.map(r => `
+      <div class="it">
+        <div class="m"><b>${fmtDay(r.ngay)}/${r.ngay.slice(0,4)}</b> <span class="tag ${optCls(r.luaChon)}">${esc(r.luaChon)}</span>
+          <div>${esc(r.tenCa)} · Vòng ${r.vong} · ${esc(r.trangThai)}</div></div>
+        ${r.coTheHuy ? `<button class="btn sm red" data-id="${esc(r.id)}" data-l="${fmtDay(r.ngay)}">Hủy</button>` : ''}
+      </div>`).join('') : '<div class="empty">Bạn chưa có đăng ký nào.</div>'}
+  </section>`;
+  document.querySelectorAll('[data-id]').forEach(b => b.onclick = () => doCancel(b.dataset.id, b.dataset.l));
+}
+
+/* ====== TAB QUẢN TRỊ ====== */
+function renderAdmin(){
+  const sub = [['tq','Tổng quan'],['ds','Đăng ký'],['nv','Nhân viên'],['ch','Cấu hình']];
+  let html = `<div class="tabs2">${sub.map(s => `<button data-ad="${s[0]}" class="${adTab===s[0]?'on':''}">${s[1]}</button>`).join('')}</div><div id="adb"></div>`;
+  $('#main').innerHTML = html;
+  document.querySelectorAll('[data-ad]').forEach(b => b.onclick = () => { adTab = b.dataset.ad; renderAdmin(); });
+  const need = adTab === 'nv' ? !NV : !A;
+  if (need){
+    $('#adb').innerHTML = '<div class="loading" style="min-height:30vh">Đang tải…</div>';
+    if (!renderAdmin.busy){
+      renderAdmin.busy = true;
+      (adTab === 'nv' ? rpc('admin_ds_nv').then(j => NV = j.nv) : rpc('admin_du_lieu').then(j => A = j.admin))
+        .then(() => tab === 'ad' && renderAdmin()).catch(e => toast(e.message, true)).finally(() => renderAdmin.busy = false);
+    }
+    return;
+  }
+  ({tq: adOverview, ds: adList, nv: adStaff, ch: adConfig})[adTab]();
+}
+
+function adOverview(){
+  const today = A.days.find(d => d.homNay) || A.days.find(d => !d.qua);
+  $('#adb').innerHTML = `
+  <section class="card">
+    <h3>Vòng xoay theo nhóm</h3>
+    <div style="font-size:13px;color:var(--mut)">${A.tongNV} nhân viên đang hoạt động. Vòng tự chuyển khi cả nhóm đã dùng lượt; bấm “Sang vòng mới” nếu cần mở sớm.</div>
+    ${A.groups.map(g => `
+    <div class="grp">
+      <div class="hd"><div><b>Nhóm ${g.nhom}</b> · tuần này ${esc(g.caTuanNay)}<div style="font-size:13px;color:var(--mut)">Vòng ${g.so}: ${g.daDung}/${g.tong} người đã dùng lượt</div></div>
+      <button class="btn sm ghost" data-next="${g.nhom}">Sang vòng mới</button></div>
+      <div class="bar"><i style="width:${g.tong ? Math.round(g.daDung/g.tong*100) : 0}%"></i></div>
+      ${g.chuaDK.length ? `<div class="names"><b>Chưa dùng lượt (${g.chuaDK.length}):</b> ${g.chuaDK.map(x => esc(x.ten)).join(', ')}</div>` : ''}
+    </div>`).join('')}
+  </section>
+  ${today ? `<section class="card"><h3>${today.homNay ? 'Hôm nay' : 'Ngày gần nhất'} · ${fmtDay(today.ngay)}</h3>${dayBlocks(today)}</section>` : ''}
+  <section class="card">
+    <h3>Xuất Excel</h3>
+    <div class="grid2"><div><label>Từ ngày</label><input class="inp" type="date" id="x1" value="${addDays(A.days[0].ngay, 0).slice(0,8)}01"></div>
+    <div><label>Đến ngày</label><input class="inp" type="date" id="x2" value="${A.days[A.days.length-1].ngay}"></div></div>
+    <button class="btn" id="xbtn" style="margin-top:12px">Tải file Excel (.csv)</button>
+  </section>`;
+  document.querySelectorAll('[data-next]').forEach(b => b.onclick = () => {
+    const g = b.dataset.next;
+    confirmSheet('Chuyển Nhóm ' + g + ' sang vòng mới?', 'Tất cả thành viên Nhóm ' + g + ' sẽ có lại 1 lượt đăng ký, kể cả người chưa dùng lượt vòng cũ.', 'Sang vòng mới', async () => {
+      try{ const j = await rpc('admin_sang_vong', {p_nhom: g}); A = j.admin; S = j.state; render(); toast(j.msg); }
+      catch(err){ toast(err.message, true); }
+    });
+  });
+  bindAdminCancel();
+  $('#xbtn').onclick = exportCsv;
+}
+
+function dayBlocks(d){
+  return d.cas.map(x => `
+    <div class="ca-blk"><div class="h">${esc(x.tenCa)} · Nhóm ${x.nhom} · Không TC ${x.ds.filter(p=>p.luaChon===LC[0]).length}/${x.gioiHan[LC[0]]} · TC 2h ${x.ds.filter(p=>p.luaChon===LC[1]).length}/${x.gioiHan[LC[1]]}</div>
+      ${x.ds.length ? x.ds.map(p => `<div class="p"><span class="n">${esc(p.ten)} <span style="color:var(--mut);font-size:12px">${esc(p.ma)}</span></span><span class="tag ${optCls(p.luaChon)}">${esc(p.luaChon)}</span><button class="x" data-aid="${esc(p.id)}" data-l="${esc(p.ten)} – ${fmtDay(d.ngay)}" aria-label="Hủy">×</button></div>`).join('') : '<div style="font-size:13px;color:var(--mut);padding:4px 0">Chưa có đăng ký</div>'}
+    </div>`).join('');
+}
+function bindAdminCancel(){ document.querySelectorAll('[data-aid]').forEach(b => b.onclick = () => doCancel(b.dataset.aid, b.dataset.l, true)); }
+
+function adList(){
+  $('#adb').innerHTML = `<section class="card">${A.days.map(d => {
+    const tot = d.cas.reduce((s, x) => s + x.ds.length, 0);
+    return `<details class="ad" ${d.homNay ? 'open' : ''}>
+      <summary><span>${fmtDay(d.ngay)}${d.homNay ? ' · hôm nay' : ''}${d.qua ? ' · đã qua' : ''}</span>
+        <span style="font-weight:500;font-size:13px;color:var(--mut)">${tot} người</span></summary>
+      ${dayBlocks(d)}
+    </details>`; }).join('')}</section>`;
+  bindAdminCancel();
+}
+
+function adStaff(){
+  const act = NV.filter(n => n.trangThai === 'Hoạt động');
+  const cA = act.filter(n => n.nhom === 'A').length, cB = act.filter(n => n.nhom === 'B').length;
+  $('#adb').innerHTML = `
+  <section class="card">
+    <h3>Nhập danh sách từ Excel</h3>
+    <div style="font-size:13px;color:var(--mut)">Copy 3 cột <b>Mã NV | Họ tên | Nhóm (A/B)</b> trong Excel rồi dán vào đây. Mã đã có sẽ được cập nhật.</div>
+    <textarea class="inp" id="paste" placeholder="6300469	Hồ Thị Trang	A&#10;6119130	Lê Thị Lan	B" style="margin-top:10px"></textarea>
+    <button class="btn" id="imp" style="margin-top:10px">Nhập danh sách</button>
+  </section>
+  <section class="card">
+    <h3>Nhân viên (${act.length} đang làm · Nhóm A ${cA} · Nhóm B ${cB})</h3>
+    <input class="inp" id="q" placeholder="Tìm tên hoặc mã…" style="margin-bottom:6px">
+    <div id="nvl"></div>
+  </section>`;
+  const list = q => {
+    q = (q || '').toLowerCase();
+    $('#nvl').innerHTML = NV.filter(n => !q || n.ten.toLowerCase().includes(q) || n.ma.toLowerCase().includes(q)).map(n => `
+      <div class="nvrow ${n.trangThai !== 'Hoạt động' ? 'off' : ''}" data-ma="${esc(n.ma)}">
+        <div class="m"><b>${esc(n.ten)}</b><div>${esc(n.ma)}${n.admin ? ' · admin' : ''}</div></div>
+        <div class="seg">
+          <select data-f="nhom"><option value="">–</option><option ${n.nhom==='A'?'selected':''}>A</option><option ${n.nhom==='B'?'selected':''}>B</option></select>
+          <select data-f="trangThai"><option ${n.trangThai==='Hoạt động'?'selected':''}>Hoạt động</option><option ${n.trangThai==='Nghỉ việc'?'selected':''}>Nghỉ việc</option></select>
+          <select data-f="admin"><option value="0">NV</option><option value="1" ${n.admin?'selected':''}>Admin</option></select>
+        </div>
+      </div>`).join('') || '<div class="empty">Không có nhân viên</div>';
+    document.querySelectorAll('.nvrow select').forEach(s => s.onchange = async () => {
+      const row = s.closest('.nvrow'); const n = NV.find(x => x.ma === row.dataset.ma);
+      const get = f => row.querySelector(`[data-f="${f}"]`).value;
+      try{
+        const j = await rpc('admin_luu_nv', {p_rows: [{ma: n.ma, ten: n.ten, nhom: get('nhom'), trangThai: get('trangThai'), admin: get('admin') === '1'}]});
+        NV = j.nv; A = null; toast('Đã cập nhật ' + n.ten); adStaff(); $('#q').value = q; list(q);
+      }catch(err){ toast(err.message, true); list(q); }
+    });
+  };
+  list('');
+  $('#q').oninput = e => list(e.target.value);
+  $('#imp').onclick = async () => {
+    const rows = $('#paste').value.split(/\r?\n/).map(l => l.split(/\t|;/).map(x => x.trim())).filter(c => c[0]);
+    if (!rows.length) return toast('Chưa có dữ liệu để nhập', true);
+    const data = rows.filter(c => !/^m[ãa]/i.test(c[0])).map(c => ({ma: c[0], ten: c[1] || '', nhom: c[2] || ''}));
+    const b = $('#imp'); b.disabled = true; b.textContent = 'Đang nhập…';
+    try{ const j = await rpc('admin_luu_nv', {p_rows: data}); NV = j.nv; A = null; toast(j.msg); adStaff(); }
+    catch(err){ toast(err.message, true); b.disabled = false; b.textContent = 'Nhập danh sách'; }
+  };
+}
+
+function adConfig(){
+  const c = A.cfg;
+  const n = (k, extra) => `<input class="inp" name="${k}" type="number" min="0" inputmode="numeric" value="${esc(c[k])}" ${extra||''}>`;
+  $('#adb').innerHTML = `
+  <section class="card">
+    <form id="cf">
+      <h3>Số người tối đa mỗi ngày</h3>
+      <div class="lim">
+        <span></span><span class="h">Không tăng ca</span><span class="h">Tăng ca 2 tiếng</span>
+        <input class="inp" name="ten_ca1" value="${esc(c.ten_ca1)}" style="width:96px">${n('gioi_han_ca1_khong_tc')}${n('gioi_han_ca1_tc_2h')}
+        <input class="inp" name="ten_ca2" value="${esc(c.ten_ca2)}" style="width:96px">${n('gioi_han_ca2_khong_tc')}${n('gioi_han_ca2_tc_2h')}
+      </div>
+      <div style="font-size:12.5px;color:var(--mut);margin-top:6px">Có thể đổi tên ca ở ô bên trái (ví dụ: Ca sáng / Ca chiều).</div>
+      <div class="grid2" style="margin-top:12px">
+        <div><label>Mở trước (ngày)</label>${n('so_ngay_mo','min="1"')}</div>
+        <div><label>Giờ chốt hôm trước</label><input class="inp" name="gio_chot" type="number" min="0" max="24" step="0.5" inputmode="decimal" value="${esc(c.gio_chot)}"></div>
+      </div>
+      <label>Tuần gốc (thứ 2 của tuần Nhóm A làm ${esc(c.ten_ca1)})</label>
+      <input class="inp" name="tuan_goc" type="date" value="${esc(c.tuan_goc)}">
+      <button class="btn" type="submit" style="margin-top:14px">Lưu cấu hình</button>
+    </form>
+  </section>`;
+  $('#cf').onsubmit = async e => {
+    e.preventDefault();
+    const btn = e.target.querySelector('button'); btn.disabled = true; btn.textContent = 'Đang lưu…';
+    const cfg = {}; new FormData(e.target).forEach((v, k) => cfg[k] = v);
+    try{ const j = await rpc('admin_luu_cau_hinh', {p_cfg: cfg}); A = j.admin; S = j.state; render(); toast(j.msg); }
+    catch(err){ toast(err.message, true); btn.disabled = false; btn.textContent = 'Lưu cấu hình'; }
+  };
+}
+
+async function exportCsv(){
+  const tu = $('#x1').value, den = $('#x2').value;
+  if (!tu || !den) return toast('Chọn khoảng ngày', true);
+  try{
+    const rows = await rpc('admin_xuat', {p_tu: tu, p_den: den});
+    if (!rows.length) return toast('Không có dữ liệu trong khoảng này', true);
+    const head = Object.keys(rows[0]);
+    const q = v => '"' + String(v).replace(/"/g, '""') + '"';
+    const csv = '\ufeff' + [head.map(q).join(','), ...rows.map(r => head.map(h => q(r[h])).join(','))].join('\r\n');
+    const a = document.createElement('a');
+    a.href = URL.createObjectURL(new Blob([csv], {type: 'text/csv;charset=utf-8'}));
+    a.download = `nghi-tang-ca_${tu}_${den}.csv`;
+    document.body.appendChild(a); a.click(); a.remove();
+    toast('Đã tải ' + rows.length + ' dòng');
+  }catch(err){ toast(err.message, true); }
+}
+
+/* ====== BOTTOM SHEET ====== */
+function openSheet(html){
+  closeSheet();
+  const m = document.createElement('div');
+  m.className = 'mask'; m.id = 'mask';
+  m.innerHTML = `<div class="sheet" role="dialog"><div class="grab"></div>${html}</div>`;
+  m.onclick = e => { if (e.target === m) closeSheet(); };
+  document.body.appendChild(m);
+}
+function closeSheet(){ const m = $('#mask'); if (m) m.remove(); }
+function confirmSheet(title, text, okText, fn, danger){
+  openSheet(`<h2>${esc(title)}</h2><div class="sub" style="margin-top:4px">${esc(text)}</div>
+    <button class="btn ${danger?'red':''}" id="cfok" style="margin-top:16px">${esc(okText)}</button>
+    <button class="btn ghost" id="cfno" style="margin-top:8px">Thôi</button>`);
+  $('#cfno').onclick = closeSheet;
+  $('#cfok').onclick = async () => { $('#cfok').disabled = true; await fn(); closeSheet(); };
+}
+
+/* ====== KHỞI ĐỘNG ====== */
+window.addEventListener('beforeinstallprompt', e => { e.preventDefault(); deferredPrompt = e; if (S && tab === 'dk') render(); });
+document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible' && S && !$('#mask')) refresh(); });
+if ('serviceWorker' in navigator && location.protocol === 'https:') navigator.serviceWorker.register('sw.js').catch(() => {});
+
+(async function init(){
+  if (!token) return renderLogin();
+  try{ S = (await rpc('trang_thai')).state; render(); }
+  catch(err){ if (!S){ renderLogin(); toast(err.message, true); } }
+})();
+</script>
+</body>
+</html>
