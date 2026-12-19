@@ -344,7 +344,7 @@ function renderDK(){
       ${d.chuNhat ? '<div class="dmid"><div class="t">Chủ nhật – bắt buộc tăng ca</div></div>' : `<div class="tiles">${tile(LC[0],0)}${tile(LC[1],1)}</div>`}
     </button>`;
   });
-  html += `<p style="font-size:12.5px;color:var(--mut);margin:14px 2px">Đăng ký/hủy cho một ngày phải trước ${fmtHour(S.gioChot)} ngày hôm trước. Chủ nhật bắt buộc tăng ca.</p>`;
+  html += `<p style="font-size:12.5px;color:var(--mut);margin:14px 2px">Đăng ký/hủy cho một ngày phải trước ${fmtHour(S.gioChot)} ngày hôm trước (riêng thứ 2 chốt lúc ${fmtHour(S.gioChot)} thứ 7). Chủ nhật bắt buộc tăng ca.</p>`;
   $('#main').innerHTML = html;
   document.querySelectorAll('.day[data-d]').forEach(b => b.onclick = () => openDay(b.dataset.d));
   const ins = $('#ins'); if (ins) ins.onclick = async () => { deferredPrompt.prompt(); await deferredPrompt.userChoice; deferredPrompt = null; render(); };
